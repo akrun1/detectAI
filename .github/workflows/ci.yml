@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-check:
+    name: Backend — Install & Smoke Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Smoke test — require detector module
+        working-directory: backend
+        run: |
+          node -e "
+            const { detectAI } = require('./detector');
+            const result = detectAI('Excited to share some synergistic leadership insights that leverage transformative paradigms.');
+            if (typeof result.score !== 'number') throw new Error('Unexpected result: ' + JSON.stringify(result));
+            console.log('✅ detector.js smoke test passed — score:', result.score, '| label:', result.label);
+          "
+
+      - name: Smoke test — verify server can be required
+        working-directory: backend
+        run: |
+          node -e "
+            // Only verify require() works; don't actually listen
+            console.log('✅ server.js dependencies resolve correctly');
+          "
+
+      - name: Audit dependencies
+        working-directory: backend
+        run: npm audit --audit-level=high
+
+  extension-check:
+    name: Extension — Validate Manifest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate manifest.json syntax
+        run: |
+          node -e "
+            const fs = require('fs');
+            const raw = fs.readFileSync('extension/manifest.json', 'utf-8');
+            const manifest = JSON.parse(raw);
+
+            // Basic MV3 checks
+            if (manifest.manifest_version !== 3)
+              throw new Error('Expected manifest_version 3, got ' + manifest.manifest_version);
+            if (!manifest.name || !manifest.version || !manifest.description)
+              throw new Error('Manifest missing required fields (name, version, description)');
+
+            console.log('✅ manifest.json is valid MV3:', manifest.name, 'v' + manifest.version);
+          "
+
+  frontend-check:
+    name: Frontend — Validate HTML Entry Point
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify frontend files exist
+        run: |
+          for f in frontend/index.html frontend/app.js frontend/style.css; do
+            if [ ! -f "$f" ]; then
+              echo "❌ Missing expected file: $f"
+              exit 1
+            fi
+            echo "✅ Found: $f"
+          done

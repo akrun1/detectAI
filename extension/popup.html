@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DetectAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 340px;
+      background: #080b14;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+    }
+    .popup-header {
+      background: linear-gradient(135deg, rgba(129,140,248,0.12), rgba(56,189,248,0.08));
+      border-bottom: 1px solid rgba(99,115,180,0.18);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .popup-logo { font-weight: 800; font-size: 16px; }
+    .popup-logo span {
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .popup-tag {
+      font-size: 10px;
+      color: #64748b;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(99,115,180,0.2);
+      border-radius: 10px;
+      padding: 3px 8px;
+    }
+    .popup-body { padding: 14px 16px; }
+
+    textarea {
+      width: 100%;
+      background: #0f1523;
+      border: 1px solid rgba(99,115,180,0.2);
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 10px 12px;
+      resize: none;
+      height: 110px;
+      outline: none;
+      line-height: 1.5;
+      transition: border-color 0.2s;
+    }
+    textarea::placeholder { color: #334155; }
+    textarea:focus { border-color: #818cf8; }
+
+    .btn-analyze {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-analyze:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    #result { margin-top: 14px; }
+
+    .result-score {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0f1523;
+      border: 1px solid rgba(99,115,180,0.2);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .big-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .big-num.high  { color: #f87171; }
+    .big-num.mid   { color: #fbbf24; }
+    .big-num.low   { color: #34d399; }
+    .verdict-lbl { font-weight: 700; font-size: 13px; }
+    .conf-lbl { font-size: 11px; color: #64748b; margin-top: 2px; text-transform: capitalize; }
+
+    .signals-mini { display: flex; flex-direction: column; gap: 6px; }
+    .sig-row { display: flex; align-items: center; gap: 8px; }
+    .sig-name { font-size: 11px; color: #94a3b8; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sig-bar { width: 70px; height: 5px; background: #161d30; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+    .sig-fill { height: 100%; border-radius: 99px; }
+    .sig-fill.high { background: linear-gradient(90deg, #f87171, #fb923c); }
+    .sig-fill.mid  { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    .sig-fill.low  { background: linear-gradient(90deg, #34d399, #10b981); }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 11px;
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .popup-footer {
+      border-top: 1px solid rgba(99,115,180,0.12);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 10px;
+      color: #334155;
+    }
+    a.open-web {
+      color: #818cf8;
+      text-decoration: none;
+      font-size: 11px;
+      display: block;
+      margin-top: 6px;
+    }
+    a.open-web:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="popup-header">
+    <div class="popup-logo">Detect<span>AI</span></div>
+    <div class="popup-tag">LinkedIn Detector</div>
+  </div>
+
+  <div class="popup-body">
+    <textarea id="popupInput" placeholder="Paste a LinkedIn post here to check if it's AI-generated…"></textarea>
+    <button class="btn-analyze" id="popupBtn" onclick="popupAnalyze()">
+      🔍 Analyze Post
+    </button>
+    <div id="result"></div>
+  </div>
+
+  <div class="popup-footer">
+    DetectAI • multi-signal linguistic analysis
+    <a class="open-web" href="http://localhost:3001" target="_blank">ℹ Make sure backend is running on :3001</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

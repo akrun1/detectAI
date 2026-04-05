@@ -1,0 +1,137 @@
+/* DetectAI Chrome Extension – injected styles */
+
+.detectai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, #818cf8, #38bdf8);
+  color: #fff;
+  font-family: -apple-system, 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  border-radius: 16px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  box-shadow: 0 2px 8px rgba(129, 140, 248, 0.35);
+  z-index: 999;
+}
+.detectai-btn:hover { opacity: 0.88; transform: scale(1.03); }
+.detectai-btn svg { flex-shrink: 0; }
+
+/* Result overlay */
+.detectai-overlay {
+  position: absolute;
+  z-index: 9999;
+  background: #0f1523;
+  border: 1px solid rgba(99, 115, 180, 0.35);
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 260px;
+  max-width: 320px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.55);
+  color: #e2e8f0;
+  font-family: -apple-system, 'Inter', sans-serif;
+  font-size: 13px;
+  animation: detectai-fade 0.2s ease;
+}
+@keyframes detectai-fade {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.detectai-overlay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.detectai-logo-sm {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: -0.3px;
+}
+.detectai-logo-sm span {
+  background: linear-gradient(135deg, #818cf8, #38bdf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.detectai-close {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.detectai-close:hover { color: #e2e8f0; background: rgba(255,255,255,0.05); }
+
+.detectai-score-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.detectai-big-score {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.detectai-verdict-col { flex: 1; }
+.detectai-label {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.detectai-conf {
+  font-size: 11px;
+  color: #64748b;
+  text-transform: capitalize;
+}
+
+.detectai-signals { display: flex; flex-direction: column; gap: 6px; }
+.detectai-sig-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.detectai-sig-name {
+  font-size: 11px;
+  color: #94a3b8;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.detectai-sig-bar-track {
+  width: 80px;
+  height: 5px;
+  background: #1e2a3a;
+  border-radius: 99px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.detectai-sig-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s ease;
+}
+
+.detectai-footer {
+  margin-top: 12px;
+  font-size: 10px;
+  color: #334155;
+  text-align: center;
+}
+
+/* Score colors */
+.score-high  { color: #f87171; }
+.score-mid   { color: #fbbf24; }
+.score-low   { color: #34d399; }
+.bar-high    { background: linear-gradient(90deg, #f87171, #fb923c); }
+.bar-mid     { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.bar-low     { background: linear-gradient(90deg, #34d399, #10b981); }
